@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Debashish!</title>
+<meta name="description" content="A little surprise for you 🎁">
+<meta property="og:title" content="A little surprise for you 🎁">
+<meta property="og:description" content="Blow out your candles 🎂">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎂</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Great+Vibes&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-scene="cake">
+<div class="bg" aria-hidden="true">
+  <div class="bg-layer bg-dusk"></div>
+  <div class="bg-layer bg-bright"></div>
+  <div class="bokeh" id="bokeh"></div>
+  <div class="bunting" id="bunting"></div>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div id="balloons" aria-hidden="true"></div>
+<div class="wipe" id="wipe" aria-hidden="true"><span>✨</span></div>
+<button class="sound-btn" id="sound-btn" aria-label="Mute sound">🔊</button>
+
+<section class="scene active" id="scene-cake">
+  <p class="eyebrow">Close your eyes</p>
+  <h1 class="script glow-text">Make a wish, <span data-name>Debashish</span></h1>
+
+  <div class="cake" id="cake" role="button" tabindex="0" aria-label="Blow out the candles">
+    <div class="glow"></div>
+    <div class="candles">
+      <div class="candle c1"><div class="flame"><i></i></div><div class="smoke"><span></span><span></span><span></span></div></div>
+      <div class="candle c2"><div class="flame"><i></i></div><div class="smoke"><span></span><span></span><span></span></div></div>
+      <div class="candle c3"><div class="flame"><i></i></div><div class="smoke"><span></span><span></span><span></span></div></div>
+      <div class="candle c4"><div class="flame"><i></i></div><div class="smoke"><span></span><span></span><span></span></div></div>
+      <div class="candle c5"><div class="flame"><i></i></div><div class="smoke"><span></span><span></span><span></span></div></div>
+    </div>
+    <div class="tier top"><div class="frosting"></div><div class="sprinkles"></div></div>
+    <div class="tier bottom"><div class="frosting"></div><div class="sprinkles"></div></div>
+    <div class="plate"></div>
+  </div>
+
+  <p class="hint" id="hint" role="status">Make your wish, then blow out the candles.</p>
+  <div class="actions">
+    <button id="mic-btn" class="btn primary">🎤 Blow into your mic</button>
+    <button id="tap-btn" class="btn ghost">👆 Tap to blow</button>
+  </div>
+</section>
+
+<section class="scene" id="scene-party">
+  <p class="eyebrow">Everyone is here for you</p>
+  <h1 class="shine">Happy Birthday<br><span data-name>Debashish</span>!</h1>
+  <div class="lyrics" aria-live="polite"><span id="lyric-line">🎶</span></div>
+  <div class="gallery" id="gallery"></div>
+  <div class="actions">
+    <button id="to-letter" class="btn primary">💌 Open your letter</button>
+    <button id="replay-song" class="btn ghost">🎶 Sing again</button>
+  </div>
+</section>
+
+<section class="scene" id="scene-letter">
+  <p class="eyebrow">Just for you</p>
+  <div class="letter">
+    <div class="book" id="book"></div>
+    <nav class="book-nav">
+      <button class="page-btn" id="prev-page" aria-label="Previous page">‹</button>
+      <span class="page-count" id="page-count">1 / 1</span>
+      <button class="page-btn" id="next-page" aria-label="Next page">›</button>
+    </nav>
+  </div>
+  <div class="actions">
+    <button id="back-party" class="btn ghost">🎉 Back to the party</button>
+    <button id="relight-btn" class="btn ghost">🕯️ Relight candles</button>
+  </div>
+  <p class="credits">Music: “Gymnopédie No. 1” (Satie) played by Daria Baiocchi, CC BY-SA 4.0 · Birthday crowd: TRP, CC0 · GIFs via GIPHY</p>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
