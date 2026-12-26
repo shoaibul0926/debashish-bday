@@ -1,51 +1,36 @@
 {
   "name": "Debashish",
   "signoff": "With all the love,\nyour brother Shoaib",
-  "song": "audio/family-singing.mp3",
-  "cheer": "audio/cheer.mp3",
+  "from": "Shoaib",
+  "music": "audio/birthday-music.mp3",
   "letterMusic": "audio/letter-piano.mp3",
-  "lyrics": [
-    [
-      0,
-      "Happy birthday to you 🎶"
-    ],
-    [
-      7.5,
-      "Happy birthday to you 🎶"
-    ],
-    [
-      12.5,
-      "Happy birthday dear {name} 💛"
-    ],
-    [
-      21.5,
-      "Happy birthday to you! 🎉"
-    ],
-    [
-      28.5,
-      "👏 Hip hip hooray! 👏"
-    ]
+  "wishes": [
+    "Happy birthday, bhai 💛",
+    "Wishing you the happiest year yet ✨",
+    "May every wish you made today come true 🎂",
+    "So proud to be your brother 🤍",
+    "Here's to more laughs, more wins, more us 🥂"
   ],
   "gifs": [
     {
-      "id": "ZFEclKrorvm1S7AtvS",
-      "caption": "The whole family is singing 🎶"
-    },
-    {
-      "id": "l0Iyh0rlW8EItL4Wc",
-      "caption": "Clapping for you 👏"
-    },
-    {
       "id": "A48IQ50s13FuH2vL99",
-      "caption": "Happy birthday, bhai! 🥳"
+      "caption": "Me, when it's your birthday 🥳"
     },
     {
-      "id": "Rgn6cUfaN5zW",
-      "caption": "A standing ovation 🙌"
+      "id": "8FYF17sVn6kBq",
+      "caption": "Clapping for you, bhai 👏"
     },
     {
       "id": "UkhHIZ37IDRGo",
-      "caption": "Party time! 🎊"
+      "caption": "Celebrating you today 🎊"
+    },
+    {
+      "id": "Hc8PMCBjo9BXa",
+      "caption": "Even he is clapping for you 🦝"
+    },
+    {
+      "id": "LqZbGwQTOHHbtkajLI",
+      "caption": "Don't forget to make a wish ✨"
     },
     {
       "id": "VyB31XTqZNJhFRZNyl",

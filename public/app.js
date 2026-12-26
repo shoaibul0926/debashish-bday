@@ -8,13 +8,13 @@ const state = {
   scene: 'cake',
   blowing: false,
   celebrated: false,
-  mic: null,
   muted: false,
   confettiTimer: null,
   heartTimer: null,
+  wishTimer: null,
   transitioning: false,
 };
-const audio = { song: null, cheer: null, letter: null };
+const audio = { music: null, letter: null };
 const book = { pages: [], index: 0 };
 
 const PALETTE = ['#ff8fb1', '#ffd86b', '#9be7ff', '#c9a0ff', '#b5ff9b', '#ff9e6b'];
@@ -131,13 +131,8 @@ function loadAudio() {
     a.loop = loop;
     return a;
   };
-  audio.song = make(state.cfg.song);
-  audio.cheer = make(state.cfg.cheer);
+  audio.music = make(state.cfg.music, true);
   audio.letter = make(state.cfg.letterMusic, true);
-  if (audio.song) {
-    audio.song.addEventListener('timeupdate', syncLyrics);
-    audio.song.addEventListener('ended', () => $('#to-letter').classList.add('pulse'));
-  }
 }
 
 function play(a, volume = 1) {
@@ -166,18 +161,24 @@ function stopAll(except) {
   }
 }
 
-function syncLyrics() {
-  const t = audio.song.currentTime;
-  const lines = state.cfg.lyrics || [];
-  let line = '🎶';
-  for (const [at, text] of lines) if (t >= at) line = text.replace('{name}', state.name);
+function showWish(i) {
+  const wishes = state.cfg.wishes || [];
+  if (!wishes.length) return;
   const el = $('#lyric-line');
-  if (el.textContent !== line) {
-    el.textContent = line;
-    el.classList.remove('sing');
-    void el.offsetWidth;
-    el.classList.add('sing');
-  }
+  el.textContent = wishes[i % wishes.length].replace('{name}', state.name);
+  el.classList.remove('sing');
+  void el.offsetWidth;
+  el.classList.add('sing');
+}
+
+function startWishes() {
+  let i = 0;
+  showWish(i);
+  clearInterval(state.wishTimer);
+  state.wishTimer = setInterval(() => {
+    showWish(++i);
+    if (i === (state.cfg.wishes || []).length) $('#to-letter').classList.add('pulse');
+  }, 3800);
 }
 
 function goTo(scene, origin) {
@@ -223,10 +224,8 @@ function extinguish(candle) {
 function candlesOut() {
   if (state.celebrated) return;
   state.celebrated = true;
-  stopMic();
   $('#cake').classList.add('all-out');
   hint('Yaaay! 🎉👏');
-  play(audio.cheer, 0.9);
   burst(220, true);
   setTimeout(() => goTo('party', centerOf($('#cake'))).then(startParty), 1700);
 }
@@ -234,82 +233,13 @@ function candlesOut() {
 function tapBlow() {
   if (state.blowing || state.celebrated) return;
   state.blowing = true;
-  stopMic();
+  $('#tap-btn').classList.remove('pulse');
   hint('Whooosh… 🌬️');
   litCandles().forEach((c, i) => {
     c.style.setProperty('--lean', '-40deg');
     c.style.setProperty('--size', '0.75');
     setTimeout(() => extinguish(c), 300 + i * 170);
   });
-}
-
-async function micBlow() {
-  if (state.mic || state.celebrated) return;
-  let stream;
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-    });
-  } catch {
-    hint('Mic not available. Tap the cake to blow instead 🎂');
-    return;
-  }
-
-  const ac = new (window.AudioContext || window.webkitAudioContext)();
-  const analyser = ac.createAnalyser();
-  analyser.fftSize = 1024;
-  ac.createMediaStreamSource(stream).connect(analyser);
-  state.mic = { stream, ac };
-
-  const buf = new Float32Array(analyser.fftSize);
-  const start = performance.now();
-  let last = start, baseline = 0, samples = 0, sustained = 0;
-  hint('Listening… now blow on the candles! 🌬️');
-  $('#mic-btn').textContent = '🎤 Listening…';
-
-  function tick(now) {
-    if (!state.mic) return;
-    analyser.getFloatTimeDomainData(buf);
-    let sum = 0;
-    for (const v of buf) sum += v * v;
-    const rms = Math.sqrt(sum / buf.length);
-    const dt = now - last;
-    last = now;
-
-    if (now - start < 700) {
-      baseline += rms;
-      samples++;
-      return requestAnimationFrame(tick);
-    }
-
-    const threshold = Math.max(0.05, (baseline / samples) * 4);
-    const level = Math.min(1, rms / (threshold * 2));
-    for (const c of litCandles()) {
-      c.style.setProperty('--lean', `${-level * 50}deg`);
-      c.style.setProperty('--size', String(1 - level * 0.45));
-    }
-
-    if (rms > threshold) {
-      sustained += dt;
-      if (sustained > 200) {
-        sustained = 0;
-        const lit = litCandles();
-        if (lit.length) extinguish(pick(lit));
-      }
-    } else {
-      sustained = Math.max(0, sustained - dt);
-    }
-    requestAnimationFrame(tick);
-  }
-  requestAnimationFrame(tick);
-}
-
-function stopMic() {
-  if (!state.mic) return;
-  state.mic.stream.getTracks().forEach((t) => t.stop());
-  state.mic.ac.close();
-  state.mic = null;
-  $('#mic-btn').textContent = '🎤 Blow into your mic';
 }
 
 function buildGallery() {
@@ -340,17 +270,18 @@ function buildGallery() {
 
 function startParty() {
   buildGallery();
-  stopAll(audio.song);
-  play(audio.song, 1);
+  stopAll(audio.music);
+  play(audio.music, 0.85);
+  startWishes();
   burst(300);
   launchBalloons(18);
   clearInterval(state.confettiTimer);
   state.confettiTimer = setInterval(() => burst(45), 3500);
-  if (!audio.song) $('#to-letter').classList.add('pulse');
 }
 
 function openLetter(e) {
   clearInterval(state.confettiTimer);
+  clearInterval(state.wishTimer);
   pieces = [];
   stopAll(audio.letter);
   goTo('letter', e && centerOf(e.currentTarget)).then(() => {
@@ -368,12 +299,13 @@ function openLetter(e) {
 
 function backToParty(e) {
   clearInterval(state.heartTimer);
-  stopAll(audio.song);
+  stopAll(audio.music);
   goTo('party', e && centerOf(e.currentTarget)).then(startParty);
 }
 
 function relight(e) {
   clearInterval(state.heartTimer);
+  clearInterval(state.wishTimer);
   clearInterval(state.confettiTimer);
   stopAll();
   goTo('cake', e && centerOf(e.currentTarget)).then(() => {
@@ -437,6 +369,7 @@ async function init() {
   state.name = state.cfg.name || state.name;
   document.querySelectorAll('[data-name]').forEach((el) => { el.textContent = state.name; });
   document.title = `Happy Birthday ${state.name}!`;
+  if (state.cfg.from) $('#from-line').textContent = `— ${state.cfg.from}`;
   loadAudio();
   buildLetter();
 }
@@ -444,9 +377,8 @@ async function init() {
 $('#cake').addEventListener('click', tapBlow);
 $('#cake').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tapBlow(); } });
 $('#tap-btn').addEventListener('click', tapBlow);
-$('#mic-btn').addEventListener('click', micBlow);
 $('#to-letter').addEventListener('click', openLetter);
-$('#replay-song').addEventListener('click', () => { play(audio.song, 1); burst(150); });
+$('#replay-song').addEventListener('click', () => { play(audio.music, 0.85); startWishes(); burst(150); });
 $('#back-party').addEventListener('click', backToParty);
 $('#relight-btn').addEventListener('click', relight);
 $('#prev-page').addEventListener('click', () => showPage(book.index - 1));
