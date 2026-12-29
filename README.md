@@ -1,10 +1,11 @@
 # Happy Birthday Debashish 🎂
 
-A birthday surprise in three scenes:
+A birthday surprise in four scenes, styled as a starry midnight-and-gold night:
 
-1. **Cake** – a candle-lit cake on a warm, decorated background. Tap "Blow the candles" and they go out one by one with smoke, then confetti bursts.
-2. **Party** – a sparkle transition into the celebration: rotating wishes from Shoaib, moving GIFs, confetti and balloons.
-3. **Letter** – a notebook letter with page-turn animation (any number of pages), soft piano playing in the background and floating hearts.
+1. **Gift** – a wrapped gift box under the stars. Tap it and the lid pops off into the cake scene.
+2. **Cake** – a candle-lit cake. Tap "Blow the candles" and they go out one by one with smoke, then confetti bursts.
+3. **Party** – a sparkle transition into the celebration: rotating wishes from Shoaib, moving GIFs, confetti and balloons.
+4. **Letter** – a cream paper letter with page-turn animation (any number of pages) and floating gold sparkles.
 
 ## Project structure
 

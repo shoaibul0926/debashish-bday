@@ -5,7 +5,7 @@ const candles = [...document.querySelectorAll('.candle')];
 const state = {
   cfg: {},
   name: 'Debashish',
-  scene: 'cake',
+  scene: 'intro',
   blowing: false,
   celebrated: false,
   confettiTimer: null,
@@ -15,38 +15,31 @@ const state = {
 };
 const book = { pages: [], index: 0 };
 
-const PALETTE = ['#ff8fb1', '#ffd86b', '#9be7ff', '#c9a0ff', '#b5ff9b', '#ff9e6b'];
+const PALETTE = ['#f3c969', '#e8a87c', '#f6e7c8', '#d9b3ff', '#9fd3e6', '#f2a7b8'];
 
 function hint(text) { $('#hint').textContent = text; }
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
 function decorate() {
-  const bokeh = $('#bokeh');
-  for (let i = 0; i < 26; i++) {
-    const s = document.createElement('span');
-    const size = 20 + Math.random() * 90;
-    s.style.cssText = `width:${size}px;height:${size}px;left:${Math.random() * 100}%;top:${Math.random() * 100}%;` +
-      `background:${pick(PALETTE)};--blur:${4 + Math.random() * 10}px;--dur:${12 + Math.random() * 14}s;` +
-      `--dx:${-60 + Math.random() * 120}px;--dy:${-60 + Math.random() * 120}px;animation-delay:${-Math.random() * 20}s`;
-    bokeh.appendChild(s);
-  }
-
-  const bunting = $('#bunting');
-  const count = Math.max(10, Math.round(innerWidth / 70));
+  const sky = $('#stars');
+  const count = Math.round((innerWidth * innerHeight) / 9000);
   for (let i = 0; i < count; i++) {
-    const sag = Math.sin((i / (count - 1)) * Math.PI) * 30;
-    const flag = document.createElement('div');
-    flag.className = 'flag';
-    flag.style.cssText = `background:${PALETTE[i % PALETTE.length]};top:${sag}px;animation-delay:${-i * 0.3}s`;
-    bunting.appendChild(flag);
-    if (i < count - 1) {
-      const bulb = document.createElement('div');
-      const c = pick(['#fff3b0', '#ffd0e0', '#c8f4ff']);
-      bulb.className = 'bulb';
-      bulb.style.cssText = `background:${c};box-shadow:0 0 10px 3px ${c};top:${sag + 4}px;animation-delay:${-Math.random() * 2}s`;
-      bunting.appendChild(bulb);
-    }
+    const s = document.createElement('span');
+    const size = Math.random() < 0.9 ? 1 + Math.random() * 1.5 : 2.5 + Math.random() * 1.5;
+    s.style.cssText = `width:${size}px;height:${size}px;left:${Math.random() * 100}%;top:${Math.random() * 100}%;` +
+      `--dur:${2 + Math.random() * 4}s;animation-delay:${-Math.random() * 6}s`;
+    sky.appendChild(s);
   }
+}
+
+function openGift() {
+  if (state.scene !== 'intro' || state.transitioning) return;
+  const gift = $('#gift');
+  if (gift.classList.contains('opened')) return;
+  gift.classList.add('opened');
+  $('#open-gift').classList.remove('pulse');
+  burst(160, true);
+  setTimeout(() => goTo('cake', centerOf(gift)), 1100);
 }
 
 const canvas = $('#confetti');
@@ -69,7 +62,7 @@ function burst(n, fromCenter = false) {
       gravity: fromCenter ? 0.18 : 0,
       r: Math.random() * Math.PI, vr: -0.12 + Math.random() * 0.24,
       wobble: Math.random() * 10,
-      color: pick(['#ffd86b', '#ff8fb1', '#9be7ff', '#b5ff9b', '#c9a0ff', '#ffffff']),
+      color: pick(['#f3c969', '#f6e7c8', '#e8a87c', '#f2a7b8', '#9fd3e6', '#ffffff']),
     });
   }
 }
@@ -112,7 +105,7 @@ function launchBalloons(n) {
 function floatHearts() {
   const h = document.createElement('div');
   h.className = 'heart';
-  h.textContent = pick(['💖', '💗', '💛', '🤍', '💜', '✨']);
+  h.textContent = pick(['✦', '✧', '♡', '✦', '⋆']);
   h.style.left = Math.random() * 96 + 'vw';
   h.style.setProperty('--size', 14 + Math.random() * 18 + 'px');
   h.style.setProperty('--dur', 9 + Math.random() * 6 + 's');
@@ -315,6 +308,9 @@ async function init() {
   buildLetter();
 }
 
+$('#gift').addEventListener('click', openGift);
+$('#gift').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openGift(); } });
+$('#open-gift').addEventListener('click', openGift);
 $('#cake').addEventListener('click', tapBlow);
 $('#cake').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tapBlow(); } });
 $('#tap-btn').addEventListener('click', tapBlow);
