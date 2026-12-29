@@ -289,7 +289,7 @@ body[data-scene="letter"] .bg-bright { opacity: 0.6; }
 .book { position: relative; perspective: 1800px; }
 .page {
   grid-area: 1 / 1; position: relative;
-  min-height: 440px; padding: 2.8rem 2.6rem 2.4rem;
+  padding: 2.8rem 2.6rem 2.2rem;
   color: #2c2418; text-align: left;
   font-family: var(--serif); font-weight: 300; font-size: 1.2rem; line-height: 1.85;
   background:
@@ -311,13 +311,14 @@ body[data-scene="letter"] .bg-bright { opacity: 0.6; }
   margin: 1.6rem 0 0.2rem; color: var(--gold); font-size: 0.95rem; letter-spacing: 0.4em;
 }
 .page .ornament::before, .page .ornament::after { content: ""; flex: 0 1 70px; height: 1px; background: linear-gradient(90deg, transparent, rgba(192, 138, 46, 0.6), transparent); }
+.page:last-child .ornament { margin-top: 1.4rem; font-size: 1.15rem; }
 .page .page-no { text-align: center; font-family: var(--sans); font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); }
-.page .signoff { margin-top: auto; padding-top: 1.2rem; text-align: right; white-space: pre-line; font-style: italic; color: #7a5423; font-weight: 500; }
+.page .signoff { padding-top: 0.6rem; text-align: right; white-space: pre-line; font-style: italic; color: #7a5423; font-weight: 500; }
 .page.turned, .page.ahead { position: absolute; top: 0; left: 0; right: 0; max-height: 100%; overflow: hidden; }
 .page.turned { transform: rotateY(-110deg); opacity: 0; pointer-events: none; }
 .page.ahead { transform: translateX(12px); opacity: 0; pointer-events: none; }
 .page.current { z-index: 2; }
-@media (max-width: 480px) { .page { padding: 2.2rem 1.5rem 2rem; font-size: 1.08rem; min-height: 400px; } }
+@media (max-width: 480px) { .page { padding: 2.2rem 1.5rem 2rem; font-size: 1.08rem; } }
 
 .book-nav { display: flex; align-items: center; justify-content: center; gap: 1.4rem; margin: 1.4rem 0 0.8rem; }
 .page-btn {
