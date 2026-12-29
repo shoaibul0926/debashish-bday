@@ -8,13 +8,11 @@ const state = {
   scene: 'cake',
   blowing: false,
   celebrated: false,
-  muted: false,
   confettiTimer: null,
   heartTimer: null,
   wishTimer: null,
   transitioning: false,
 };
-const audio = { music: null, letter: null };
 const book = { pages: [], index: 0 };
 
 const PALETTE = ['#ff8fb1', '#ffd86b', '#9be7ff', '#c9a0ff', '#b5ff9b', '#ff9e6b'];
@@ -121,44 +119,6 @@ function floatHearts() {
   h.style.setProperty('--dx', -40 + Math.random() * 80 + 'px');
   document.body.appendChild(h);
   setTimeout(() => h.remove(), 16000);
-}
-
-function loadAudio() {
-  const make = (src, loop = false) => {
-    if (!src) return null;
-    const a = new Audio(src);
-    a.preload = 'auto';
-    a.loop = loop;
-    return a;
-  };
-  audio.music = make(state.cfg.music, true);
-  audio.letter = make(state.cfg.letterMusic, true);
-}
-
-function play(a, volume = 1) {
-  if (!a) return;
-  a.muted = state.muted;
-  a.volume = volume;
-  a.currentTime = 0;
-  a.play().catch(() => {});
-}
-
-function fade(a, to, ms, then) {
-  if (!a) return;
-  const from = a.volume;
-  const start = performance.now();
-  (function step(now) {
-    const t = Math.min(1, (now - start) / ms);
-    a.volume = Math.min(1, Math.max(0, from + (to - from) * t));
-    if (t < 1) requestAnimationFrame(step);
-    else if (then) then();
-  })(start);
-}
-
-function stopAll(except) {
-  for (const a of Object.values(audio)) {
-    if (a && a !== except && !a.paused) fade(a, 0, 800, () => a.pause());
-  }
 }
 
 function showWish(i) {
@@ -270,8 +230,6 @@ function buildGallery() {
 
 function startParty() {
   buildGallery();
-  stopAll(audio.music);
-  play(audio.music, 0.85);
   startWishes();
   burst(300);
   launchBalloons(18);
@@ -283,15 +241,8 @@ function openLetter(e) {
   clearInterval(state.confettiTimer);
   clearInterval(state.wishTimer);
   pieces = [];
-  stopAll(audio.letter);
   goTo('letter', e && centerOf(e.currentTarget)).then(() => {
     showPage(0);
-    if (audio.letter) {
-      audio.letter.muted = state.muted;
-      audio.letter.volume = 0;
-      audio.letter.play().catch(() => {});
-      fade(audio.letter, 0.55, 2500);
-    }
     clearInterval(state.heartTimer);
     state.heartTimer = setInterval(floatHearts, 1400);
   });
@@ -299,7 +250,6 @@ function openLetter(e) {
 
 function backToParty(e) {
   clearInterval(state.heartTimer);
-  stopAll(audio.music);
   goTo('party', e && centerOf(e.currentTarget)).then(startParty);
 }
 
@@ -307,7 +257,6 @@ function relight(e) {
   clearInterval(state.heartTimer);
   clearInterval(state.wishTimer);
   clearInterval(state.confettiTimer);
-  stopAll();
   goTo('cake', e && centerOf(e.currentTarget)).then(() => {
     state.celebrated = false;
     state.blowing = false;
@@ -354,13 +303,6 @@ function showPage(i) {
   $('#next-page').disabled = book.index === book.pages.length - 1;
 }
 
-function toggleSound() {
-  state.muted = !state.muted;
-  for (const a of Object.values(audio)) if (a) a.muted = state.muted;
-  $('#sound-btn').textContent = state.muted ? '🔇' : '🔊';
-  $('#sound-btn').setAttribute('aria-label', state.muted ? 'Unmute sound' : 'Mute sound');
-}
-
 async function init() {
   try {
     const res = await fetch('config.json', { cache: 'no-cache' });
@@ -370,7 +312,6 @@ async function init() {
   document.querySelectorAll('[data-name]').forEach((el) => { el.textContent = state.name; });
   document.title = `Happy Birthday ${state.name}!`;
   if (state.cfg.from) $('#from-line').textContent = `— ${state.cfg.from}`;
-  loadAudio();
   buildLetter();
 }
 
@@ -378,12 +319,10 @@ $('#cake').addEventListener('click', tapBlow);
 $('#cake').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tapBlow(); } });
 $('#tap-btn').addEventListener('click', tapBlow);
 $('#to-letter').addEventListener('click', openLetter);
-$('#replay-song').addEventListener('click', () => { play(audio.music, 0.85); startWishes(); burst(150); });
 $('#back-party').addEventListener('click', backToParty);
 $('#relight-btn').addEventListener('click', relight);
 $('#prev-page').addEventListener('click', () => showPage(book.index - 1));
 $('#next-page').addEventListener('click', () => showPage(book.index + 1));
-$('#sound-btn').addEventListener('click', toggleSound);
 document.addEventListener('keydown', (e) => {
   if (state.scene !== 'letter') return;
   if (e.key === 'ArrowRight') showPage(book.index + 1);
