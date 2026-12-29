@@ -251,6 +251,8 @@ function buildLetter() {
     if (i === 0) page.appendChild(para(state.cfg.greeting || `Dear ${state.name},`, 'greeting'));
     paras.forEach((text) => page.appendChild(para(text)));
     if (i === pages.length - 1 && state.cfg.signoff) page.appendChild(para(state.cfg.signoff, 'signoff'));
+    page.appendChild(para('✦ ♡ ✦', 'ornament'));
+    page.appendChild(para(`Page ${i + 1} of ${pages.length}`, 'page-no'));
     el.appendChild(page);
     return page;
   });

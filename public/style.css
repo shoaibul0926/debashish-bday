@@ -286,7 +286,7 @@ body[data-scene="letter"] .bg-bright { opacity: 0.6; }
 
 /* ---------- letter ---------- */
 .letter { width: min(92vw, 600px); }
-.book { display: grid; perspective: 1800px; }
+.book { position: relative; perspective: 1800px; }
 .page {
   grid-area: 1 / 1; position: relative;
   min-height: 440px; padding: 2.8rem 2.6rem 2.4rem;
@@ -306,7 +306,14 @@ body[data-scene="letter"] .bg-bright { opacity: 0.6; }
 }
 .page p { margin-bottom: 0.9rem; }
 .page .greeting { font-style: italic; font-weight: 500; font-size: 1.7rem; color: #7a5423; margin-bottom: 1.1rem; }
+.page .ornament {
+  display: flex; align-items: center; justify-content: center; gap: 0.9rem;
+  margin: 1.6rem 0 0.2rem; color: var(--gold); font-size: 0.95rem; letter-spacing: 0.4em;
+}
+.page .ornament::before, .page .ornament::after { content: ""; flex: 0 1 70px; height: 1px; background: linear-gradient(90deg, transparent, rgba(192, 138, 46, 0.6), transparent); }
+.page .page-no { text-align: center; font-family: var(--sans); font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); }
 .page .signoff { margin-top: auto; padding-top: 1.2rem; text-align: right; white-space: pre-line; font-style: italic; color: #7a5423; font-weight: 500; }
+.page.turned, .page.ahead { position: absolute; top: 0; left: 0; right: 0; max-height: 100%; overflow: hidden; }
 .page.turned { transform: rotateY(-110deg); opacity: 0; pointer-events: none; }
 .page.ahead { transform: translateX(12px); opacity: 0; pointer-events: none; }
 .page.current { z-index: 2; }
