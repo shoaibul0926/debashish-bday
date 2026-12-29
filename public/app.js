@@ -207,6 +207,8 @@ function buildGallery() {
     const video = document.createElement('video');
     video.src = `https://media.giphy.com/media/${gif.id}/giphy.mp4`;
     video.autoplay = video.loop = video.muted = video.playsInline = true;
+    video.setAttribute('playsinline', '');
+    video.setAttribute('muted', '');
     video.addEventListener('error', () => {
       const img = document.createElement('img');
       img.src = `https://media.giphy.com/media/${gif.id}/giphy.gif`;
