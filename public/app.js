@@ -277,7 +277,7 @@ function buildLetter() {
   book.pages = pages.map((paras, i) => {
     const page = document.createElement('article');
     page.className = 'page';
-    if (i === 0) page.appendChild(para(`Dear ${state.name},`, 'greeting'));
+    if (i === 0) page.appendChild(para(state.cfg.greeting || `Dear ${state.name},`, 'greeting'));
     paras.forEach((text) => page.appendChild(para(text)));
     if (i === pages.length - 1 && state.cfg.signoff) page.appendChild(para(state.cfg.signoff, 'signoff'));
     el.appendChild(page);
