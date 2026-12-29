@@ -347,6 +347,8 @@ body[data-scene="letter"] .bg-bright { opacity: 0.6; }
 .page-count { font-size: 0.8rem; letter-spacing: 0.2em; color: var(--muted); min-width: 3.5rem; }
 
 
+.credits { margin-top: 2rem; font-size: 0.68rem; letter-spacing: 0.05em; color: var(--muted); opacity: 0.7; }
+
 /* ---------- floaters ---------- */
 .balloon {
   position: absolute; bottom: -160px; width: 50px; height: 62px;
