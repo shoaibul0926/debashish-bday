@@ -1,6 +1,6 @@
 # Happy Birthday Debashish 🎂
 
-A birthday surprise in four scenes, styled as a starry midnight-and-gold night:
+A birthday surprise in four scenes, in a light ivory-and-gold style:
 
 1. **Gift** – a wrapped gift box under the stars. Tap it and the lid pops off into the cake scene.
 2. **Cake** – a candle-lit cake. Tap "Blow the candles" and they go out one by one with smoke, then confetti bursts.
