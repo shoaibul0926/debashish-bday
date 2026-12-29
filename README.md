@@ -38,6 +38,3 @@ Everything personal lives in `public/config.json`:
 ## Deploy
 
 Pushing to `main` deploys `public/` to GitHub Pages via the workflow.
-
-## Credits
-
