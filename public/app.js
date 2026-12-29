@@ -32,6 +32,129 @@ function decorate() {
   }
 }
 
+// All sound is synthesised with the Web Audio API: no audio files to load.
+const sound = { ctx: null, master: null, music: null, noise: null, muted: false, timer: null, step: 0 };
+
+function ensureAudio() {
+  if (!sound.ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    sound.ctx = new AC();
+    sound.master = sound.ctx.createGain();
+    sound.master.gain.value = sound.muted ? 0 : 1;
+    sound.master.connect(sound.ctx.destination);
+    sound.music = sound.ctx.createGain();
+    sound.music.gain.value = 0;
+    sound.music.connect(sound.master);
+    const len = sound.ctx.sampleRate;
+    sound.noise = sound.ctx.createBuffer(1, len, len);
+    const data = sound.noise.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  }
+  if (sound.ctx.state === 'suspended') sound.ctx.resume();
+  return sound.ctx;
+}
+
+function tone(freq, start, dur, { type = 'sine', gain = 0.2, out = sound.master, attack = 0.01 } = {}) {
+  const ctx = sound.ctx;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.value = freq;
+  g.gain.setValueAtTime(0, start);
+  g.gain.linearRampToValueAtTime(gain, start + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  osc.connect(g).connect(out);
+  osc.start(start);
+  osc.stop(start + dur + 0.05);
+}
+
+function noiseBurst(start, dur, { type = 'bandpass', from = 800, to = 300, gain = 0.3, q = 0.8 } = {}) {
+  const ctx = sound.ctx;
+  const src = ctx.createBufferSource();
+  src.buffer = sound.noise;
+  const filter = ctx.createBiquadFilter();
+  filter.type = type;
+  filter.Q.value = q;
+  filter.frequency.setValueAtTime(from, start);
+  filter.frequency.exponentialRampToValueAtTime(to, start + dur);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, start);
+  g.gain.linearRampToValueAtTime(gain, start + dur * 0.15);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  src.connect(filter).connect(g).connect(sound.master);
+  src.start(start);
+  src.stop(start + dur + 0.05);
+}
+
+const sfx = {
+  click() {
+    if (!ensureAudio()) return;
+    const t = sound.ctx.currentTime;
+    tone(1250, t, 0.07, { gain: 0.12 });
+    tone(1875, t, 0.05, { gain: 0.04 });
+  },
+  blow() {
+    if (!ensureAudio()) return;
+    const t = sound.ctx.currentTime;
+    noiseBurst(t, 1.1, { from: 1400, to: 250, gain: 0.45, q: 0.6 });
+    noiseBurst(t + 0.05, 0.9, { type: 'lowpass', from: 600, to: 120, gain: 0.25 });
+  },
+  chime() {
+    if (!ensureAudio()) return;
+    const t = sound.ctx.currentTime;
+    [784, 988, 1175, 1568].forEach((f, i) => {
+      tone(f, t + i * 0.09, 1.4, { gain: 0.12 });
+      tone(f * 2, t + i * 0.09, 0.6, { gain: 0.03 });
+    });
+  },
+  page() {
+    if (!ensureAudio()) return;
+    noiseBurst(sound.ctx.currentTime, 0.35, { type: 'highpass', from: 2500, to: 5000, gain: 0.18, q: 0.4 });
+  },
+};
+
+// Soft music box over a warm pad: C - Am - F - G, one chord per bar.
+const CHORDS = [
+  { pad: [130.81, 196.0, 261.63], notes: [523.25, 659.25, 783.99, 659.25, 1046.5, 783.99, 659.25, 783.99] },
+  { pad: [110.0, 164.81, 220.0], notes: [440.0, 523.25, 659.25, 523.25, 880.0, 659.25, 523.25, 659.25] },
+  { pad: [87.31, 130.81, 174.61], notes: [349.23, 440.0, 523.25, 440.0, 698.46, 523.25, 440.0, 523.25] },
+  { pad: [98.0, 146.83, 196.0], notes: [392.0, 493.88, 587.33, 493.88, 783.99, 587.33, 493.88, 587.33] },
+];
+const BEAT = 0.42;
+
+function scheduleBar(start) {
+  const chord = CHORDS[sound.step % CHORDS.length];
+  chord.pad.forEach((f) => tone(f, start, BEAT * 8 + 0.6, { type: 'triangle', gain: 0.05, out: sound.music, attack: 1.2 }));
+  chord.notes.forEach((f, i) => tone(f, start + i * BEAT, 1.6, { gain: 0.07, out: sound.music }));
+  sound.step++;
+}
+
+function startMusic() {
+  if (!ensureAudio() || sound.timer) return;
+  let next = sound.ctx.currentTime + 0.1;
+  sound.music.gain.cancelScheduledValues(next);
+  sound.music.gain.setValueAtTime(0, next);
+  sound.music.gain.linearRampToValueAtTime(0.8, next + 3);
+  scheduleBar(next);
+  next += BEAT * 8;
+  sound.timer = setInterval(() => {
+    if (sound.ctx.currentTime > next - 1) {
+      scheduleBar(next);
+      next += BEAT * 8;
+    }
+  }, 250);
+}
+
+function toggleSound() {
+  sound.muted = !sound.muted;
+  if (ensureAudio()) sound.master.gain.setTargetAtTime(sound.muted ? 0 : 1, sound.ctx.currentTime, 0.1);
+  if (!sound.muted) startMusic();
+  const btn = $('#sound-btn');
+  btn.textContent = sound.muted ? '🔇' : '🔊';
+  btn.setAttribute('aria-label', sound.muted ? 'Turn sound on' : 'Turn sound off');
+}
+
 function openGift() {
   if (state.scene !== 'intro' || state.transitioning) return;
   const gift = $('#gift');
@@ -39,6 +162,8 @@ function openGift() {
   gift.classList.add('opened');
   $('#open-gift').classList.remove('pulse');
   burst(160, true);
+  sfx.chime();
+  startMusic();
   setTimeout(() => goTo('cake', centerOf(gift)), 1100);
 }
 
@@ -180,6 +305,7 @@ function candlesOut() {
   $('#cake').classList.add('all-out');
   hint('Yaaay! 🎉👏');
   burst(220, true);
+  sfx.chime();
   setTimeout(() => goTo('party', centerOf($('#cake'))).then(startParty), 1700);
 }
 
@@ -188,6 +314,7 @@ function tapBlow() {
   state.blowing = true;
   $('#tap-btn').classList.remove('pulse');
   hint('Whooosh… 🌬️');
+  sfx.blow();
   litCandles().forEach((c, i) => {
     c.style.setProperty('--lean', '-40deg');
     c.style.setProperty('--size', '0.75');
@@ -351,7 +478,9 @@ $('#to-letter').addEventListener('click', openLetter);
 $('#back-party').addEventListener('click', backToParty);
 $('#relight-btn').addEventListener('click', relight);
 function turnPage(step) {
+  const before = book.index;
   showPage(book.index + step);
+  if (book.index !== before) sfx.page();
   $('#scene-letter').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -362,6 +491,11 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight') turnPage(1);
   if (e.key === 'ArrowLeft') turnPage(-1);
 });
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest('button:not(#sound-btn):not(.page-btn):not(#tap-btn):not(#open-gift)')) sfx.click();
+});
+$('#sound-btn').addEventListener('click', toggleSound);
 
 decorate();
 init();
