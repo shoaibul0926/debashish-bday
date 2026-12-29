@@ -125,16 +125,6 @@ function startMusic() {
   }).catch(() => { sound.music = null; });
 }
 
-function toggleSound() {
-  sound.muted = !sound.muted;
-  if (ensureAudio()) sound.master.gain.setTargetAtTime(sound.muted ? 0 : 1, sound.ctx.currentTime, 0.1);
-  if (sound.music) sound.music.muted = sound.muted;
-  else if (!sound.muted) startMusic();
-  const btn = $('#sound-btn');
-  btn.textContent = sound.muted ? '🔇' : '🔊';
-  btn.setAttribute('aria-label', sound.muted ? 'Turn sound on' : 'Turn sound off');
-}
-
 function openGift() {
   if (state.scene !== 'intro' || state.transitioning) return;
   const gift = $('#gift');
@@ -473,9 +463,8 @@ document.addEventListener('keydown', (e) => {
 });
 
 document.addEventListener('click', (e) => {
-  if (e.target.closest('button:not(#sound-btn):not(.page-btn):not(#tap-btn):not(#open-gift)')) sfx.click();
+  if (e.target.closest('button:not(.page-btn):not(#tap-btn):not(#open-gift)')) sfx.click();
 });
-$('#sound-btn').addEventListener('click', toggleSound);
 
 decorate();
 init();
