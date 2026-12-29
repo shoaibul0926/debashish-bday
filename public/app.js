@@ -8,7 +8,6 @@ const state = {
   scene: 'intro',
   blowing: false,
   celebrated: false,
-  confettiTimer: null,
   heartTimer: null,
   wishTimer: null,
   transitioning: false,
@@ -87,20 +86,6 @@ function burst(n, fromCenter = false) {
   pieces = pieces.filter((p) => p.y < canvas.height + 40);
   requestAnimationFrame(animate);
 })();
-
-function launchBalloons(n) {
-  const box = $('#balloons');
-  for (let i = 0; i < n; i++) {
-    const b = document.createElement('div');
-    b.className = 'balloon';
-    b.style.left = Math.random() * 92 + 'vw';
-    b.style.background = PALETTE[i % PALETTE.length];
-    b.style.animationDuration = 7 + Math.random() * 5 + 's';
-    b.style.animationDelay = Math.random() * 2.5 + 's';
-    box.appendChild(b);
-    setTimeout(() => b.remove(), 16000);
-  }
-}
 
 function floatHearts() {
   const h = document.createElement('div');
@@ -197,14 +182,9 @@ function tapBlow() {
 
 function startParty() {
   startWishes();
-  burst(300);
-  launchBalloons(18);
-  clearInterval(state.confettiTimer);
-  state.confettiTimer = setInterval(() => burst(45), 3500);
 }
 
 function openLetter(e) {
-  clearInterval(state.confettiTimer);
   clearInterval(state.wishTimer);
   pieces = [];
   goTo('letter', e && centerOf(e.currentTarget)).then(() => {
@@ -222,7 +202,6 @@ function backToParty(e) {
 function relight(e) {
   clearInterval(state.heartTimer);
   clearInterval(state.wishTimer);
-  clearInterval(state.confettiTimer);
   goTo('cake', e && centerOf(e.currentTarget)).then(() => {
     state.celebrated = false;
     state.blowing = false;
