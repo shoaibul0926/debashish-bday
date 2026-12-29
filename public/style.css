@@ -59,6 +59,7 @@ body[data-scene="letter"] .bg-bright { opacity: 0.6; }
 @keyframes aurora { to { transform: translateX(8%) rotate(6deg); } }
 
 #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
+#balloons { position: fixed; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; }
 
 .wipe {
   position: fixed; inset: 0; z-index: 50; pointer-events: none;
@@ -324,6 +325,22 @@ body[data-scene="letter"] .bg-bright { opacity: 0.6; }
 
 
 /* ---------- floaters ---------- */
+.balloon {
+  position: absolute; bottom: -160px; width: 50px; height: 62px;
+  border-radius: 50% 50% 48% 48% / 55% 55% 45% 45%; opacity: 0.9;
+  box-shadow: inset -8px -10px 0 rgba(0, 0, 0, 0.08), inset 8px 8px 14px rgba(255, 255, 255, 0.55);
+  animation: float-up linear forwards;
+}
+.balloon::after {
+  content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 80px;
+  background: rgba(120, 90, 60, 0.3);
+}
+@keyframes float-up {
+  0% { transform: translate(0, 0) rotate(-4deg); }
+  50% { transform: translate(18px, -60vh) rotate(5deg); }
+  100% { transform: translate(-10px, -125vh) rotate(-4deg); }
+}
+
 .heart {
   position: fixed; bottom: -40px; z-index: 1; pointer-events: none;
   font-size: var(--size, 18px); color: var(--gold); opacity: 0.6;
