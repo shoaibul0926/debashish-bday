@@ -195,36 +195,7 @@ function tapBlow() {
   });
 }
 
-function buildGallery() {
-  const gallery = $('#gallery');
-  gallery.replaceChildren();
-  (state.cfg.gifs || []).forEach((gif, i) => {
-    const fig = document.createElement('figure');
-    fig.className = 'polaroid';
-    fig.style.setProperty('--tilt', `${(i % 2 ? 1 : -1) * (2 + Math.random() * 3)}deg`);
-    fig.style.setProperty('--delay', `${0.4 + i * 0.25}s`);
-
-    const video = document.createElement('video');
-    video.src = `https://media.giphy.com/media/${gif.id}/giphy.mp4`;
-    video.autoplay = video.loop = video.muted = video.playsInline = true;
-    video.setAttribute('playsinline', '');
-    video.setAttribute('muted', '');
-    video.addEventListener('error', () => {
-      const img = document.createElement('img');
-      img.src = `https://media.giphy.com/media/${gif.id}/giphy.gif`;
-      img.alt = gif.caption || '';
-      video.replaceWith(img);
-    });
-
-    const cap = document.createElement('figcaption');
-    cap.textContent = gif.caption || '';
-    fig.append(video, cap);
-    gallery.appendChild(fig);
-  });
-}
-
 function startParty() {
-  buildGallery();
   startWishes();
   burst(300);
   launchBalloons(18);
