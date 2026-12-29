@@ -240,6 +240,56 @@ function para(text, cls) {
   return p;
 }
 
+const PAGE_ART = [
+  {
+    caption: 'Late nights, long chats',
+    svg: `<svg viewBox="0 0 240 120" aria-hidden="true">
+      <path d="M78 22a34 34 0 1 0 30 52a28 28 0 1 1 -30 -52z" fill="#f3d9a0"/>
+      <g fill="#d9a845"><circle cx="40" cy="28" r="2.5"/><circle cx="200" cy="22" r="2"/><circle cx="214" cy="70" r="2.5"/><circle cx="28" cy="88" r="2"/></g>
+      <rect x="128" y="26" width="76" height="30" rx="15" fill="#f6c9d0"/><path d="M146 54l-6 12l16-10z" fill="#f6c9d0"/>
+      <rect x="112" y="66" width="70" height="28" rx="14" fill="#fff" stroke="#e8c98a"/><path d="M166 92l8 10l-2-12z" fill="#fff" stroke="#e8c98a"/>
+      <g fill="#c08a2e"><circle cx="152" cy="41" r="3"/><circle cx="166" cy="41" r="3"/><circle cx="180" cy="41" r="3"/></g>
+      <g fill="#e49aa9"><circle cx="134" cy="80" r="3"/><circle cx="147" cy="80" r="3"/><circle cx="160" cy="80" r="3"/></g>
+    </svg>`,
+  },
+  {
+    caption: 'Never trusting you with my gotis 😂',
+    svg: `<svg viewBox="0 0 240 120" aria-hidden="true">
+      <g transform="translate(70 8)">
+        <rect width="104" height="104" rx="10" fill="#fff" stroke="#e8c98a" stroke-width="2"/>
+        <rect x="6" y="6" width="38" height="38" rx="6" fill="#f2a7b8"/><rect x="60" y="6" width="38" height="38" rx="6" fill="#9fd3e6"/>
+        <rect x="6" y="60" width="38" height="38" rx="6" fill="#f3d27a"/><rect x="60" y="60" width="38" height="38" rx="6" fill="#b8dfae"/>
+        <path d="M52 40l12 12l-12 12l-12-12z" fill="#d9a845"/>
+        <g fill="#fff"><circle cx="18" cy="18" r="5"/><circle cx="32" cy="32" r="5"/><circle cx="86" cy="18" r="5"/><circle cx="72" cy="86" r="5"/></g>
+      </g>
+      <g transform="translate(14 54) rotate(-14)"><rect width="36" height="36" rx="8" fill="#fff" stroke="#c08a2e" stroke-width="2"/><g fill="#c08a2e"><circle cx="10" cy="10" r="3"/><circle cx="18" cy="18" r="3"/><circle cx="26" cy="26" r="3"/></g></g>
+      <g transform="translate(192 30) rotate(12)"><rect width="32" height="32" rx="7" fill="#fff" stroke="#e49aa9" stroke-width="2"/><g fill="#e49aa9"><circle cx="10" cy="10" r="3"/><circle cx="22" cy="22" r="3"/></g></g>
+    </svg>`,
+  },
+  {
+    caption: 'Keep writing, Bhai',
+    svg: `<svg viewBox="0 0 240 120" aria-hidden="true">
+      <path d="M40 30q40-12 80 0v74q-40-12-80 0z" fill="#fff" stroke="#e8c98a" stroke-width="2"/>
+      <path d="M120 30q40-12 80 0v74q-40-12-80 0z" fill="#fffaf0" stroke="#e8c98a" stroke-width="2"/>
+      <g stroke="#e9d6b0" stroke-width="2" stroke-linecap="round"><path d="M54 48h52M54 60h48M54 72h52M54 84h36"/><path d="M134 48h52M134 60h40"/></g>
+      <path d="M150 84c30-40 50-60 70-74c-8 24-28 50-62 78z" fill="#f6c9d0" stroke="#e49aa9" stroke-width="1.5"/>
+      <path d="M150 84l-6 14l12-10" fill="#c08a2e"/>
+    </svg>`,
+  },
+  {
+    caption: 'Happiest Birthday, Debashish Bhai ❤️',
+    svg: `<svg viewBox="0 0 240 120" aria-hidden="true">
+      <ellipse cx="120" cy="108" rx="70" ry="7" fill="#efe2cc"/>
+      <rect x="66" y="66" width="108" height="40" rx="8" fill="#85513c"/><rect x="62" y="60" width="116" height="12" rx="6" fill="#f3c969"/>
+      <rect x="84" y="36" width="72" height="28" rx="7" fill="#fbf0d8"/><rect x="80" y="30" width="80" height="10" rx="5" fill="#f3c969"/>
+      <g fill="#fffaf0" stroke="#d8c8a6"><rect x="104" y="12" width="6" height="18" rx="2"/><rect x="117" y="8" width="6" height="22" rx="2"/><rect x="130" y="12" width="6" height="18" rx="2"/></g>
+      <g fill="#ffb43d"><ellipse cx="107" cy="7" rx="3" ry="5"/><ellipse cx="120" cy="3" rx="3" ry="5"/><ellipse cx="133" cy="7" rx="3" ry="5"/></g>
+      <g fill="#e49aa9"><path d="M30 46c0-8 12-8 12 0c0-8 12-8 12 0c0 8-12 14-12 18c0-4-12-10-12-18z"/><path d="M190 30c0-6 9-6 9 0c0-6 9-6 9 0c0 6-9 10-9 14c0-4-9-8-9-14z"/></g>
+      <g fill="#d9a845"><path d="M200 78l3 7l7 3l-7 3l-3 7l-3-7l-7-3l7-3z"/><path d="M38 86l2 5l5 2l-5 2l-2 5l-2-5l-5-2l5-2z"/></g>
+    </svg>`,
+  },
+];
+
 function buildLetter() {
   let pages = (state.cfg.pages || []).map((p) => (Array.isArray(p) ? p : [p])).filter((p) => p.length);
   if (!pages.length) pages = [['Happy birthday! 🎉']];
@@ -251,6 +301,14 @@ function buildLetter() {
     if (i === 0) page.appendChild(para(state.cfg.greeting || `Dear ${state.name},`, 'greeting'));
     paras.forEach((text) => page.appendChild(para(text)));
     if (i === pages.length - 1 && state.cfg.signoff) page.appendChild(para(state.cfg.signoff, 'signoff'));
+    const art = PAGE_ART[i % PAGE_ART.length];
+    const fig = document.createElement('figure');
+    fig.className = 'page-art';
+    fig.innerHTML = art.svg;
+    const cap = document.createElement('figcaption');
+    cap.textContent = art.caption;
+    fig.appendChild(cap);
+    page.appendChild(fig);
     page.appendChild(para('✦ ♡ ✦', 'ornament'));
     page.appendChild(para(`Page ${i + 1} of ${pages.length}`, 'page-no'));
     el.appendChild(page);
