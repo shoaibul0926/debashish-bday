@@ -319,12 +319,17 @@ $('#tap-btn').addEventListener('click', tapBlow);
 $('#to-letter').addEventListener('click', openLetter);
 $('#back-party').addEventListener('click', backToParty);
 $('#relight-btn').addEventListener('click', relight);
-$('#prev-page').addEventListener('click', () => showPage(book.index - 1));
-$('#next-page').addEventListener('click', () => showPage(book.index + 1));
+function turnPage(step) {
+  showPage(book.index + step);
+  $('#scene-letter').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+$('#prev-page').addEventListener('click', () => turnPage(-1));
+$('#next-page').addEventListener('click', () => turnPage(1));
 document.addEventListener('keydown', (e) => {
   if (state.scene !== 'letter') return;
-  if (e.key === 'ArrowRight') showPage(book.index + 1);
-  if (e.key === 'ArrowLeft') showPage(book.index - 1);
+  if (e.key === 'ArrowRight') turnPage(1);
+  if (e.key === 'ArrowLeft') turnPage(-1);
 });
 
 decorate();
